@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="notif_btn_inactive_bg">#ECEFEE</color>
+    <color name="notif_btn_inactive_fg">#2E3631</color>
+    <color name="notif_active_bg">#168A47</color>
+    <color name="notif_active_fg">#FFFFFF</color>
+    <color name="notif_text_primary">#141A16</color>
+    <color name="notif_text_secondary">#525E56</color>
+    <color name="notif_deactivate_bg">#F7E4E4</color>
+    <color name="notif_deactivate_fg">#B42318</color>
+</resources>

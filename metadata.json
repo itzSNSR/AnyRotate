@@ -1,0 +1,6 @@
+{
+  "name": "AnyRotate",
+  "description": "Screen rotation controller with per-app profiles, floating panel, and persistent controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
