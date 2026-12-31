@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AnyRotate — Force true Reverse Portrait (180°) and AnyAuto (4-way) rotation across Android apps. Zero root, zero Accessibility Service, zero ADB.">
+  <meta name="theme-color" content="#111315" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <title>AnyRotate — Lightweight Android Screen Rotation Controller</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="anyrotate_logo_clean.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="anyrotate_logo_anyauto.png">
+  <link rel="apple-touch-icon" href="anyrotate_logo_anyauto.png">
+
+  <!-- Preconnect for fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+
+  <!-- All icons are crisp inline SVGs (zero external icon JS) -->
+
+  <style>
+    /* ==========================================================================
+       CSS Custom Properties — Design System
+       ========================================================================== */
+    :root {
+      /* Color System (OKLCH) — Dark Mode Default */
+      --bg: oklch(0.08 0 0);
+      --bg-surface: oklch(0.12 0 0);
+      --bg-elevated: oklch(0.16 0 0);
+      --border: oklch(0.22 0 0);
+      --text: oklch(0.96 0 0);
+      --text-secondary: oklch(0.68 0 0);
+      --text-muted: oklch(0.48 0 0);
+      --accent: oklch(0.58 0.18 152);
+      --accent-soft: oklch(0.72 0.12 152);
+      --accent-muted: oklch(0.32 0.08 152);
+      --accent-glow: oklch(0.58 0.18 152 / 0.35);
+      --success: oklch(0.58 0.18 152);
+      --warning: oklch(0.72 0.18 85);
+      --error: oklch(0.58 0.22 25);
+
+      /* Typography */
+      --font-display: "Space Grotesk", "Syne", ui-sans-serif, system-ui;
+      --font-ui: "DM Sans", "Inter", ui-sans-serif, system-ui;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+      /* Fluid Type Scale */
+      --text-xs: clamp(0.7rem, 0.68rem + 0.1vw, 0.7rem);
+      --text-sm: clamp(0.8125rem, 0.79rem + 0.11vw, 0.8125rem);
+      --text-base: clamp(0.9375rem, 0.9rem + 0.19vw, 1rem);
+      --text-lg: clamp(1.125rem, 1.07rem + 0.27vw, 1.125rem);
+      --text-xl: clamp(1.5rem, 1.35rem + 0.75vw, 1.75rem);
+      --text-2xl: clamp(2rem, 1.7rem + 1.5vw, 2.5rem);
+      --text-3xl: clamp(2.75rem, 2.2rem + 2.75vw, 3.5rem);
+      --text-4xl: clamp(2.5rem, 1.9rem + 2.6vw, 3.85rem);
+
+      /* Spacing */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+      --space-7: 2.25rem;
+      --space-8: 3rem;
+      --space-10: 4rem;
+      --space-12: 5.5rem;
+      --space-14: 6.5rem;
+      --space-16: 7.5rem;
+
+      /* Radius */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-full: 9999px;
+
+      /* Shadows */
+      --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+      --shadow-md: 0 4px 12px oklch(0 0 0 / 0.35);
+      --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.4);
+      --shadow-glow: 0 0 24px var(--accent-glow);
+
+      /* Motion */
+      --duration-fast: 120ms;
+      --duration-base: 200ms;
+      --duration-slow: 350ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Breakpoints */
+      --bp-sm: 480px;
+      --bp-md: 768px;
+      --bp-lg: 1024px;
+      --bp-xl: 1280px;
+      --bp-2xl: 1536px;
+    }
+
+    /* Light Mode (manual toggle or system preference) */
+    :root.light {
+      --bg: oklch(0.98 0 0);
+      --bg-surface: oklch(1 0 0);
+      --bg-elevated: oklch(0.96 0 0);
+      --border: oklch(0.88 0 0);
+      --text: oklch(0.12 0 0);
+      --text-secondary: oklch(0.38 0 0);
+      --text-muted: oklch(0.55 0 0);
+      --accent: oklch(0.48 0.16 152);
+      --accent-soft: oklch(0.65 0.14 152);
+      --accent-muted: oklch(0.42 0.1 152);
+      --accent-glow: oklch(0.48 0.16 152 / 0.25);
+      --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.08);
+      --shadow-md: 0 4px 12px oklch(0 0 0 / 0.1);
+      --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.12);
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not(.dark):not(.light) {
+        --bg: oklch(0.98 0 0);
+        --bg-surface: oklch(1 0 0);
+        --bg-elevated: oklch(0.96 0 0);
+        --border: oklch(0.88 0 0);
+        --text: oklch(0.12 0 0);
+        --text-secondary: oklch(0.38 0 0);
+        --text-muted: oklch(0.55 0 0);
+        --accent: oklch(0.48 0.16 152);
+        --accent-soft: oklch(0.65 0.14 152);
+        --accent-muted: oklch(0.42 0.1 152);
+        --accent-glow: oklch(0.48 0.16 152 / 0.25);
+        --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.08);
+        --shadow-md: 0 4px 12px oklch(0 0 0 / 0.1);
+        --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.12);
+      }
+    }
+
+    /* ==========================================================================
+       Reset & Base
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    body {
+      font-family: var(--font-ui);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection { background: var(--accent); color: var(--bg); }
+
+    /* Focus Visible */
+    :focus:not(:focus-visible) { outline: none; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; color: var(--text); text-wrap: balance; }
+    h1 { font-size: var(--text-4xl); font-weight: 800; letter-spacing: -0.03em; }
+    h2 { font-size: var(--text-3xl); letter-spacing: -0.02em; }
+    h3 { font-size: var(--text-2xl); letter-spacing: -0.015em; }
+    h4 { font-size: var(--text-xl); font-weight: 600; }
+    p { color: var(--text-secondary); }
+    a { color: var(--accent); text-decoration: none; transition: color var(--duration-fast) var(--ease-out); }
+    a:hover { color: var(--accent-soft); }
+    code, kbd, pre, samp { font-family: var(--font-mono); font-size: 0.9em; }
+
+    /* Container */
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+
+    /* Section */
+    section { padding: var(--space-10) 0; }
+    @media (min-width: 768px) { section { padding: var(--space-12) 0; } }
+
+    .section-header { text-align: center; max-width: 720px; margin: 0 auto var(--space-8); }
+    .section-header .eyebrow {
+      display: inline-block;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: var(--space-3);
+    }
+    .section-header h2 { margin-bottom: var(--space-3); }
+    .section-header p { font-size: var(--text-lg); color: var(--text-secondary); }
+
+    /* ==========================================================================
+       Buttons
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      font-family: var(--font-ui);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      line-height: 1;
+      padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+      min-height: 48px;
+    }
+    @media (max-width: 479px) {
+      .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.3; }
+      .hero-actions .btn { width: 100%; }
+      .download-actions .btn { width: 100%; }
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-soft); box-shadow: var(--shadow-md), var(--shadow-glow); transform: translateY(-1px); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-elevated); }
+    .btn-sm { padding: var(--space-2) var(--space-3); font-size: var(--text-xs); }
+    .btn-lg { padding: 0.9rem 1.65rem; font-size: var(--text-base); }
+    .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: var(--radius-full); }
+
+    /* ==========================================================================
+       Cards
+       ========================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      transition: all var(--duration-base) var(--ease-out);
+    }
+    .card:hover { border-color: var(--accent-muted); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .card-interactive { cursor: pointer; }
+    .card-interactive:focus-visible { border-color: var(--accent); box-shadow: var(--shadow-md), var(--shadow-glow); }
+
+    /* ==========================================================================
+       Badges
+       ========================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-full);
+      border: 1px solid transparent;
+    }
+    .badge-accent { background: oklch(0.58 0.18 152 / 0.15); color: var(--accent-soft); border-color: var(--accent-muted); }
+    .badge-success { background: oklch(0.58 0.18 152 / 0.15); color: var(--success); border-color: var(--accent-muted); }
+    .badge-neutral { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border); }
+
+    /* ==========================================================================
+       Header / Nav
+       ========================================================================== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: oklch(from var(--bg) l c h / 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: var(--space-4);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      text-decoration: none;
+      color: var(--text);
+    }
+    .logo-mark { width: 32px; height: 32px; flex-shrink: 0; }
+    .logo-text { font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.02em; }
+    .nav-links { display: none; gap: var(--space-6); }
+    .nav-links a { font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); transition: color var(--duration-fast); }
+    .nav-links a:hover { color: var(--text); }
+    @media (min-width: 768px) { .nav-links { display: flex; } }
+    .header-actions { display: flex; align-items: center; gap: var(--space-2); }
+    .header-cta { display: none; min-height: 40px; padding: 0.6rem 1.1rem; }
+    @media (min-width: 768px) { .header-cta { display: inline-flex; } }
+    .icon-toggle {
+      width: 40px; height: 40px; padding: 0; border-radius: var(--radius-sm);
+      background: var(--bg-surface); border: 1px solid var(--border); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: border-color var(--duration-fast), background-color var(--duration-fast);
+    }
+    .icon-toggle:hover { border-color: var(--accent-muted); background: var(--bg-elevated); }
+    .menu-toggle { display: inline-flex; }
+    @media (min-width: 768px) { .menu-toggle { display: none; } }
+    .mobile-nav {
+      display: none; flex-direction: column; gap: var(--space-1);
+      padding: var(--space-3) var(--space-4) var(--space-4);
+      border-top: 1px solid var(--border); background: var(--bg-surface);
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a {
+      padding: var(--space-3) var(--space-2); color: var(--text-secondary);
+      font-weight: 500; border-radius: var(--radius-sm);
+    }
+    .mobile-nav a:hover { background: var(--bg-elevated); color: var(--text); }
+
+    /* ==========================================================================
+       Hero
+       ========================================================================== */
+    .hero {
+      position: relative;
+      padding: 3.25rem 0 4.5rem;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) { .hero { padding: 4rem 0 5rem; } }
+
+    .hero-grid {
+      display: grid;
+      gap: var(--space-8);
+      align-items: center;
+    }
+    @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.2fr 0.8fr; } }
+
+    .hero-content { position: relative; z-index: 2; }
+    .hero-badge { display: inline-flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+    .hero h1 { margin-bottom: var(--space-4); line-height: 1.05; }
+    .hero .highlight { color: var(--accent); position: relative; }
+    .hero .highlight::after {
+      content: "";
+      position: absolute;
+      bottom: 0.1em;
+      left: 0;
+      right: 0;
+      height: 0.15em;
+      background: var(--accent-glow);
+      border-radius: 999px;
+      z-index: -1;
+    }
+    .hero-subhead { font-size: var(--text-lg); color: var(--text-secondary); max-width: 540px; margin-bottom: var(--space-6); line-height: 1.7; }
+    .hero-actions { display: flex; flex-direction: column; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-8); width: 100%; align-items: stretch; }
+    @media (min-width: 480px) { .hero-actions { flex-direction: row; justify-content: flex-start; align-items: center; } }
+    @media (min-width: 480px) { .hero-actions .btn { width: auto; } }
+    .hero-actions .btn { width: 100%; display: flex; }
+    @media (min-width: 480px) { .hero-actions .btn { width: auto; display: inline-flex; } }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: var(--space-4); padding-top: var(--space-6); border-top: 1px solid var(--border); }
+    @media (min-width: 480px) { .hero-stats { gap: var(--space-6); } }
+    .hero-stat { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+    .hero-stat-value { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; color: var(--text); line-height: 1; }
+    .hero-stat-label { font-size: var(--text-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .hero-visual { position: relative; display: block; margin-top: var(--space-2); }
+    @media (min-width: 1024px) { .hero-visual { margin-top: 0; } }
+    .hero-phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 284px;
+      max-height: 500px;
+      margin: 0 auto;
+      aspect-ratio: 9 / 16.5;
+      border-radius: 30px;
+      background: linear-gradient(180deg, oklch(0.16 0 0) 0%, oklch(0.09 0 0) 100%);
+      border: 2px solid oklch(0.26 0 0);
+      box-shadow: var(--shadow-lg), 0 0 0 1px oklch(0.3 0 0 / 0.4), inset 0 1px 0 oklch(1 0 0 / 0.08);
+      overflow: hidden;
+    }
+    .hero-phone-frame::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 6px;
+      background: oklch(0.15 0 0);
+      border-radius: 3px;
+      z-index: 10;
+    }
+    .hero-phone-screen { position: absolute; inset: 24px 12px 12px; border-radius: 16px; overflow: hidden; background: var(--bg); }
+    .hero-phone-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); padding: var(--space-4); }
+    .hero-phone-logo { width: 80px; height: 80px; filter: drop-shadow(0 8px 24px var(--accent-glow)); transition: transform 0.55s var(--ease-out); border-radius: 18px; }
+    @keyframes float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+    .hero-phone-title { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); text-align: center; color: var(--text); }
+    .hero-phone-sub { font-size: var(--text-sm); color: var(--text-muted); text-align: center; max-width: 200px; }
+    .hero-phone-modes { display: flex; gap: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap; justify-content: center; }
+    .hero-phone-mode { font-size: var(--text-xs); font-weight: 600; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-secondary); transition: all var(--duration-fast); cursor: pointer; font-family: var(--font-ui); }
+    .hero-phone-mode:hover { border-color: var(--accent-muted); color: var(--text); }
+    .hero-phone-mode.active { background: var(--accent); color: var(--bg); border-color: var(--accent); box-shadow: var(--shadow-glow); }
+    .mode-card { cursor: pointer; }
+    .mode-card.is-selected { border-color: var(--accent); box-shadow: var(--shadow-md), var(--shadow-glow); }
+
+    /* Hero background atmosphere */
+    .hero-atmosphere {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 70%);
+      filter: blur(60px);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.4;
+      animation: pulse 6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.1); } }
+
+    /* ==========================================================================
+       Trust Bar
+       ========================================================================== */
+    .trust-bar { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: var(--space-6) 0; }
+    .trust-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); text-align: center; }
+    @media (min-width: 768px) { .trust-grid { grid-template-columns: repeat(4, 1fr); } }
+    .trust-item { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-2); }
+    .trust-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--accent); }
+    .trust-value { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; color: var(--text); line-height: 1; }
+    .trust-label { font-size: var(--text-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ==========================================================================
+       Features
+       ========================================================================== */
+    .features-grid { display: grid; gap: var(--space-4); }
+    @media (min-width: 480px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .features-grid { grid-template-columns: repeat(4, 1fr); } }
+    .feature-card { display: flex; flex-direction: column; height: 100%; }
+    .feature-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: oklch(0.58 0.18 152 / 0.12); border: 1px solid var(--accent-muted); border-radius: var(--radius-md); color: var(--accent); margin-bottom: var(--space-4); flex-shrink: 0; }
+    .feature-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-2); }
+    .feature-desc { font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.6; flex: 1; }
+
+    /* ==========================================================================
+       Modes Showcase
+       ========================================================================== */
+    .modes { background: var(--bg-surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .modes-strip { max-width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); margin-bottom: var(--space-8); }
+    .modes-grid { display: grid; gap: var(--space-4); }
+    @media (min-width: 480px) { .modes-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 768px) { .modes-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1024px) { .modes-grid { grid-template-columns: repeat(5, 1fr); } }
+    .mode-card { text-align: center; padding: var(--space-5) var(--space-3); }
+    .mode-icon { width: 56px; height: 56px; margin: 0 auto var(--space-3); display: flex; align-items: center; justify-content: center; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text-secondary); transition: all var(--duration-base); }
+    .mode-card:hover .mode-icon { border-color: var(--accent); color: var(--accent); background: oklch(0.58 0.18 152 / 0.1); }
+    .mode-name { font-family: var(--font-display); font-weight: 600; font-size: var(--text-base); margin-bottom: var(--space-1); }
+    .mode-angle { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--accent); font-weight: 600; display: block; margin-bottom: var(--space-1); }
+    .mode-desc { font-size: var(--text-xs); color: var(--text-muted); line-height: 1.5; }
+
+    /* ==========================================================================
+       How It Works
+       ========================================================================== */
+    .steps { display: grid; gap: var(--space-6); position: relative; }
+    @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+    .step { position: relative; padding: var(--space-6); }
+    /* Clean card separation without line crossing text */
+    .step-number { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--bg); font-family: var(--font-display); font-size: var(--text-xl); font-weight: 800; border-radius: var(--radius-md); margin-bottom: var(--space-4); flex-shrink: 0; }
+    .step-title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; margin-bottom: var(--space-2); }
+    .step-desc { color: var(--text-secondary); line-height: 1.6; font-size: var(--text-base); }
+
+    /* ==========================================================================
+       Permissions & Privacy
+       ========================================================================== */
+    .permissions-table { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-surface); }
+    .permissions-table table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); min-width: 520px; }
+    .permissions-table td code { word-break: break-word; }
+    .permissions-table th, .permissions-table td { padding: var(--space-3) var(--space-4); text-align: left; border-bottom: 1px solid var(--border); }
+    .permissions-table th { font-family: var(--font-display); font-weight: 600; color: var(--text); background: var(--bg-elevated); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; }
+    .permissions-table td { color: var(--text-secondary); }
+    .permissions-table tr:last-child td { border-bottom: none; }
+    .permissions-table tr:hover td { background: var(--bg-elevated); }
+    .permission-badge { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); font-weight: 600; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); }
+    .permission-badge.required { background: oklch(0.58 0.22 25 / 0.15); color: var(--error); border: 1px solid oklch(0.58 0.22 25 / 0.3); }
+    .permission-badge.recommended { background: oklch(0.72 0.18 85 / 0.15); color: var(--warning); border: 1px solid oklch(0.72 0.18 85 / 0.3); }
+    .permission-badge.optional { background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border); }
+    .permission-badge.manual { background: oklch(0.58 0.18 152 / 0.15); color: var(--accent-soft); border: 1px solid var(--accent-muted); }
+
+    /* ==========================================================================
+       Download Section
+       ========================================================================== */
+    .download { position: relative; text-align: center; }
+    .download-card {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+      width: 100%;
+      max-width: 500px;
+      padding: clamp(24px, 5vw, 48px);
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-elevated) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .download-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+    }
+    .download-icon { width: 64px; height: 64px; color: var(--accent); filter: drop-shadow(0 8px 24px var(--accent-glow)); stroke-width: 2.5; }
+    .download-version { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; justify-content: center; }
+    .download-tag { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 700; color: var(--text); }
+    .download-size { font-size: var(--text-sm); color: var(--text-muted); }
+    .download-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+    .download-meta span { display: flex; align-items: center; gap: var(--space-1); }
+    .download-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; width: 100%; margin-top: var(--space-2); }
+    .download-note { font-size: var(--text-xs); color: var(--text-muted); max-width: 400px; }
+
+    /* ==========================================================================
+       Changelog Preview
+       ========================================================================== */
+    .changelog-preview { max-width: 800px; margin: 0 auto; }
+    .changelog-item { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); transition: all var(--duration-base); }
+    @media (min-width: 640px) { .changelog-item { flex-direction: row; gap: var(--space-4); } }
+    .changelog-item:hover { border-color: var(--accent-muted); }
+    .changelog-version { font-family: var(--font-mono); font-weight: 600; color: var(--accent); min-width: 80px; margin-top: 0.1em; }
+    .changelog-content { flex: 1; }
+    .changelog-title { font-weight: 600; margin-bottom: var(--space-2); }
+    .changelog-list { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--space-3); font-size: var(--text-sm); color: var(--text-secondary); }
+    .changelog-list li { position: relative; list-style: none; }
+    .changelog-list li::before { content: "→"; position: absolute; left: -1em; color: var(--accent); }
+
+    /* ==========================================================================
+       Footer
+       ========================================================================== */
+    .footer { border-top: 1px solid var(--border); padding: var(--space-8) 0 var(--space-6); }
+    .footer-grid { display: grid; gap: var(--space-6); text-align: center; margin-bottom: var(--space-8); }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: 1fr 2fr; text-align: left; } }
+    .footer-brand { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+    @media (min-width: 768px) { .footer-brand { align-items: flex-start; } }
+    .footer-logo { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); color: var(--text); }
+    .footer-tagline { font-size: var(--text-sm); color: var(--text-muted); max-width: 280px; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-6); }
+    @media (min-width: 768px) { .footer-links { justify-content: flex-start; } }
+    .footer-links a { font-size: var(--text-sm); color: var(--text-secondary); transition: color var(--duration-fast); }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-bottom { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding-top: var(--space-6); border-top: 1px solid var(--border); font-size: var(--text-xs); color: var(--text-muted); }
+    @media (min-width: 768px) { .footer-bottom { flex-direction: row; justify-content: space-between; } }
+
+    /* ==========================================================================
+       Animations
+       ========================================================================== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .animate-in { opacity: 1; transform: translateY(0); transition: opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out); }
+    .animate-in.pre-reveal { opacity: 0; transform: translateY(16px); }
+    .delay-1 { animation-delay: 100ms; }
+    .delay-2 { animation-delay: 200ms; }
+    .delay-3 { animation-delay: 300ms; }
+    .delay-4 { animation-delay: 400ms; }
+    .delay-5 { animation-delay: 500ms; }
+    .delay-6 { animation-delay: 600ms; }
+
+    /* IntersectionObserver fallback for reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .animate-in { animation: none; opacity: 1; }
+    }
+
+    /* ==========================================================================
+       Scrollbar
+       ========================================================================== */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* ==========================================================================
+       Utility
+       ========================================================================== */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .gap-2 { gap: var(--space-2); }
+    .gap-3 { gap: var(--space-3); }
+    .gap-4 { gap: var(--space-4); }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+  </style>
+</head>
+<body>
+  <!-- ==========================================================================
+       Header
+       ========================================================================== -->
+  <header class="header" role="banner">
+    <div class="container header-inner">
+      <a href="#" class="logo" aria-label="AnyRotate — Home">
+        <img src="anyrotate_logo_clean.png" alt="" class="logo-mark" width="32" height="32" loading="lazy">
+        <span class="logo-text">AnyRotate</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#modes">Modes</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#download">Download</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="icon-toggle" id="themeToggle" aria-label="Toggle dark or light theme" title="Toggle theme">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a href="https://github.com/itzSNSR/AnyRotate/releases/download/v1.0/AnyRotate.v1.0.apk" class="btn btn-primary header-cta" download data-github-download>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+          Download
+        </a>
+        <button type="button" class="icon-toggle menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="#features">Features</a>
+      <a href="#modes">Modes</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#permissions">Permissions</a>
+      <a href="#download">Download</a>
+    </nav>
+  </header>
+
+  <!-- ==========================================================================
+       Hero
+       ========================================================================== -->
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-atmosphere" aria-hidden="true">
+        <div class="hero-glow"></div>
+      </div>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <div class="hero-badge animate-in">
+              <span class="badge badge-accent">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                v1.0 Released
+              </span>
+            </div>
+            <h1 id="hero-title" class="animate-in delay-1">
+              Force true <span class="highlight">Reverse Portrait</span> & <span class="highlight">AnyAuto</span> on Android
+            </h1>
+            <p class="hero-subhead animate-in delay-2">
+              Lightweight rotation controller that enforces 180° and 4-way sensor rotation across supported apps — with zero root, zero Accessibility Service, and zero ADB.
+            </p>
+            <div class="hero-actions animate-in delay-3">
+              <a href="https://github.com/itzSNSR/AnyRotate/releases/download/v1.0/AnyRotate.v1.0.apk" class="btn btn-primary btn-lg" download data-github-download>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+                Download APK (v1.0)
+              </a>
+              <a href="https://github.com/itzSNSR/AnyRotate" class="btn btn-secondary btn-lg" target="_blank" rel="noopener">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                View on GitHub
+              </a>
+            </div>
+            <div class="hero-stats animate-in delay-4" role="list" aria-label="Key statistics">
+              <div class="hero-stat" role="listitem">
+                <span class="hero-stat-value">5</span>
+                <span class="hero-stat-label">Modes</span>
+              </div>
+              <div class="hero-stat" role="listitem">
+                <span class="hero-stat-value">0</span>
+                <span class="hero-stat-label">Root</span>
+              </div>
+              <div class="hero-stat" role="listitem">
+                <span class="hero-stat-value">0</span>
+                <span class="hero-stat-label">ADB</span>
+              </div>
+              <div class="hero-stat" role="listitem">
+                <span class="hero-stat-value">100%</span>
+                <span class="hero-stat-label">Private</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-visual animate-in delay-5" aria-hidden="true">
+            <div class="hero-phone-frame">
+              <div class="hero-phone-screen">
+                <div class="hero-phone-content">
+                  <img src="anyrotate_logo_anyauto.png" alt="" class="hero-phone-logo" width="80" height="80" loading="lazy">
+                  <div class="hero-phone-title">AnyRotate</div>
+                  <div class="hero-phone-sub" id="heroPhoneStatus">AnyAuto · 4-way sensor active</div>
+                  <div class="hero-phone-modes" role="group" aria-label="Interactive rotation modes">
+                    <button type="button" class="hero-phone-mode active" data-mode="anyauto">AnyAuto</button>
+                    <button type="button" class="hero-phone-mode" data-mode="portrait">Portrait</button>
+                    <button type="button" class="hero-phone-mode" data-mode="rev-portrait">Rev Portrait</button>
+                    <button type="button" class="hero-phone-mode" data-mode="landscape">Landscape</button>
+                    <button type="button" class="hero-phone-mode" data-mode="rev-landscape">Rev Landscape</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         Trust Bar
+         ========================================================================== -->
+    <section class="trust-bar" aria-labelledby="trust-title">
+      <div class="container">
+        <h2 id="trust-title" class="sr-only">Trusted by users</h2>
+        <div class="trust-grid" role="list">
+          <div class="trust-item" role="listitem">
+            <div class="trust-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <span class="trust-value">5</span>
+            <span class="trust-label">Orientation Modes</span>
+          </div>
+          <div class="trust-item" role="listitem">
+            <div class="trust-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M12 22V12M22 12H12"/></svg></div>
+            <span class="trust-value">0</span>
+            <span class="trust-label">Root Required</span>
+          </div>
+          <div class="trust-item" role="listitem">
+            <div class="trust-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+            <span class="trust-value">0</span>
+            <span class="trust-label">ADB Commands</span>
+          </div>
+          <div class="trust-item" role="listitem">
+            <div class="trust-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <span class="trust-value">100%</span>
+            <span class="trust-label">Privacy First</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         Features
+         ========================================================================== -->
+    <section id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-header animate-in">
+          <span class="eyebrow">Core Features</span>
+          <h2 id="features-title">Built for reliability, designed for you</h2>
+          <p>Every feature serves a purpose — no bloat, no tracking, no compromises.</p>
+        </header>
+        <div class="features-grid" role="list">
+          <article class="card feature-card animate-in delay-1" role="listitem">
+            <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+            <h3 class="feature-title">True 180° & 4-Way Overlay</h3>
+            <p class="feature-desc">Enforces Reverse Portrait (180°) and AnyAuto (FULL_SENSOR) across apps using a non-interactive 1×1 TYPE_APPLICATION_OVERLAY WindowManager window — pure public Android APIs.</p>
+          </article>
+          <article class="card feature-card animate-in delay-2" role="listitem">
+            <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M12 22V12M22 12H12"/></svg></div>
+            <h3 class="feature-title">Background Reliability</h3>
+            <p class="feature-desc">Display-bound WindowContext (API 30+), alpha 0.01f, stopWithTask=false, onTaskRemoved() protection, and throttled Z-order re-attachment — rotation stays locked after leaving the app.</p>
+          </article>
+          <article class="card feature-card animate-in delay-3" role="listitem">
+            <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+            <h3 class="feature-title">Pinned Active-Only Notification</h3>
+            <p class="feature-desc">Single fixed notification (ID 1001) with all 5 rotation controls + red Stop button. FLAG_ONGOING_EVENT | FLAG_NO_CLEAR with swipe-restore protection while active, vanishes immediately on deactivation.</p>
+          </article>
+          <article class="card feature-card animate-in delay-4" role="listitem">
+            <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <h3 class="feature-title">Real GitHub Update Checker</h3>
+            <p class="feature-desc">Manual in-app update check in Settings queries latest release from itzSNSR/AnyRotate with semantic version comparison — no background tracking, no ads.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         Modes Showcase
+         ========================================================================== -->
+    <section id="modes" class="modes" aria-labelledby="modes-title">
+      <div class="container">
+        <header class="section-header animate-in">
+          <span class="eyebrow">Orientation Modes</span>
+          <h2 id="modes-title">Five modes, one tap away</h2>
+          <p>Switch between all orientations instantly from the notification or app.</p>
+        </header>
+        <figure class="animate-in delay-1">
+          <img src="modes-strip.svg" alt="AnyRotate five orientation modes: AnyAuto (4-way), Portrait (0°), Reverse Portrait (180°), Landscape (90°), Reverse Landscape (270°)" class="modes-strip" loading="lazy">
+        </figure>
+        <div class="modes-grid" role="list">
+          <article class="card mode-card is-selected animate-in delay-2" role="listitem" data-mode="anyauto">
+            <div class="mode-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7v10M8 11l4-4 4 4"/></svg></div>
+            <span class="mode-angle">4-WAY</span>
+            <h3 class="mode-name">AnyAuto</h3>
+            <p class="mode-desc">Keeps overlay active across apps so all 4 orientations follow the sensor</p>
+          </article>
+          <article class="card mode-card animate-in delay-3" role="listitem" data-mode="portrait">
+            <div class="mode-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg></div>
+            <span class="mode-angle">0°</span>
+            <h3 class="mode-name">Portrait</h3>
+            <p class="mode-desc">Locks supported apps upright in standard portrait orientation</p>
+          </article>
+          <article class="card mode-card animate-in delay-4" role="listitem" data-mode="rev-portrait">
+            <div class="mode-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 6h4"/></svg></div>
+            <span class="mode-angle">180°</span>
+            <h3 class="mode-name">Reverse Portrait</h3>
+            <p class="mode-desc">Flips and locks apps upside down — ideal for charging cables or mounted stands</p>
+          </article>
+          <article class="card mode-card animate-in delay-5" role="listitem" data-mode="landscape">
+            <div class="mode-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M18 10v4"/></svg></div>
+            <span class="mode-angle">90°</span>
+            <h3 class="mode-name">Landscape</h3>
+            <p class="mode-desc">Locks supported apps sideways to standard landscape</p>
+          </article>
+          <article class="card mode-card animate-in delay-6" role="listitem" data-mode="rev-landscape">
+            <div class="mode-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10v4"/></svg></div>
+            <span class="mode-angle">270°</span>
+            <h3 class="mode-name">Reverse Landscape</h3>
+            <p class="mode-desc">Locks supported apps to inverted horizontal landscape</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         How It Works
+         ========================================================================== -->
+    <section id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <header class="section-header animate-in">
+          <span class="eyebrow">Architecture</span>
+          <h2 id="how-title">How the background overlay stays alive</h2>
+          <p>No Accessibility Service, no root, no ADB — just clever use of public Android APIs.</p>
+        </header>
+        <div class="steps" role="list">
+          <article class="card step animate-in delay-1" role="listitem">
+            <div class="step-number">1</div>
+            <h3 class="step-title">Start Foreground Service</h3>
+            <p class="step-desc">MainActivity asks RotationForegroundService to start with FOREGROUND_SERVICE_TYPE_SPECIAL_USE. The service calls startForeground() with a pinned notification.</p>
+          </article>
+          <article class="card step animate-in delay-2" role="listitem">
+            <div class="step-number">2</div>
+            <h3 class="step-title">Attach 1×1 Overlay</h3>
+            <p class="step-desc">Immediately after startForeground(), the service synchronously attaches a non-focusable, non-touchable View via ReversePortraitOverlay using WindowManager.</p>
+          </article>
+          <article class="card step animate-in delay-3" role="listitem">
+            <div class="step-number">3</div>
+            <h3 class="step-title">Persist Across Apps</h3>
+            <p class="step-desc">On Android 11+ (API 30+), the view uses a display-bound createWindowContext() with TYPE_APPLICATION_OVERLAY. Alpha 0.01f keeps OEMs happy while staying below touch threshold. No FLAG_LAYOUT_NO_LIMITS — so WindowManagerService honors the orientation request.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         Permissions & Privacy
+         ========================================================================== -->
+    <section id="permissions" aria-labelledby="permissions-title">
+      <div class="container">
+        <header class="section-header animate-in">
+          <span class="eyebrow">Transparency</span>
+          <h2 id="permissions-title">Permissions & Privacy</h2>
+          <p>Only the minimum public Android permissions needed for core rotation functionality.</p>
+        </header>
+        <div class="permissions-table animate-in delay-1">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Permission</th>
+                <th scope="col">Purpose</th>
+                <th scope="col">Required?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>SYSTEM_ALERT_WINDOW</code></td>
+                <td>Displays the invisible 1×1 WindowManager overlay that applies orientation across apps.</td>
+                <td><span class="permission-badge required">Required</span></td>
+              </tr>
+              <tr>
+                <td><code>POST_NOTIFICATIONS</code></td>
+                <td>Shows the pinned active-only notification bar with quick mode buttons and Stop.</td>
+                <td><span class="permission-badge required">Required (API 33+)</span></td>
+              </tr>
+              <tr>
+                <td><code>FOREGROUND_SERVICE</code> / <code>FOREGROUND_SERVICE_SPECIAL_USE</code></td>
+                <td>Keeps rotation control running reliably while you switch apps or press Back.</td>
+                <td><span class="permission-badge required">Required</span></td>
+              </tr>
+              <tr>
+                <td><code>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code></td>
+                <td>Helps prevent aggressive OEM battery savers from stopping the active service.</td>
+                <td><span class="permission-badge recommended">Recommended</span></td>
+              </tr>
+              <tr>
+                <td><code>RECEIVE_BOOT_COMPLETED</code></td>
+                <td>Restores your last active rotation after a reboot if enabled in Settings.</td>
+                <td><span class="permission-badge optional">Optional</span></td>
+              </tr>
+              <tr>
+                <td><code>WRITE_SETTINGS</code></td>
+                <td>Optional helper to sync and cleanly restore Android's system auto-rotation setting.</td>
+                <td><span class="permission-badge optional">Optional</span></td>
+              </tr>
+              <tr>
+                <td><code>INTERNET</code></td>
+                <td>Used <strong>only</strong> when you manually tap "Check for update" in Settings.</td>
+                <td><span class="permission-badge manual">Manual only</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-center animate-in delay-2" style="margin-top: var(--space-6); color: var(--text-muted); font-size: var(--text-sm);">
+          <strong>What AnyRotate NEVER uses:</strong> No Accessibility Service · No Usage Access · No Root · No ADB commands · No analytics · No ads · No cloud storage.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         Download Section
+         ========================================================================== -->
+    <section id="download" class="download" aria-labelledby="download-title">
+      <div class="container">
+        <header class="section-header animate-in">
+          <span class="eyebrow">Release</span>
+          <h2 id="download-title">Download AnyRotate v1.0</h2>
+          <p>Signed release APK, ready to install. No Play Store required.</p>
+        </header>
+        <div class="download-card animate-in delay-1" role="region" aria-label="Download information">
+          <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+          <div class="download-version">
+            <span class="download-tag" id="version-tag">v1.0</span>
+            <span class="download-size" id="apk-size">~4.2 MB</span>
+          </div>
+          <div class="download-meta">
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M12 22V12M22 12H12"/></svg> Min SDK 24 (Android 7.0)</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg> Target SDK 37</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Kotlin + Compose M3</span>
+            <span id="release-date"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Loading release date...</span>
+          </div>
+          <div class="download-actions">
+            <a href="https://github.com/itzSNSR/AnyRotate/releases/download/v1.0/AnyRotate.v1.0.apk" class="btn btn-primary btn-lg w-full" id="download-btn" download data-github-download>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+              Download APK (v1.0)
+            </a>
+            <a href="https://github.com/itzSNSR/AnyRotate/releases" class="btn btn-secondary btn-lg w-full" target="_blank" rel="noopener">
+              View All Releases & Changelog
+            </a>
+          </div>
+          <p class="download-note">The APK is signed with the release keystore. SHA-256: <code>9243D9B43CEF717D5CE634029F68AF2E859DA9CA5E40079214B3906F85D91832</code>. Requires "Install unknown apps" permission for your browser.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         Changelog Preview
+         ========================================================================== -->
+    <section id="changelog" aria-labelledby="changelog-title">
+      <div class="container">
+        <header class="section-header animate-in">
+          <span class="eyebrow">What's New</span>
+          <h2 id="changelog-title">Latest Changes</h2>
+        </header>
+        <div class="changelog-preview" role="list">
+          <article class="changelog-item animate-in delay-1" role="listitem">
+            <span class="changelog-version">v1.0</span>
+            <div class="changelog-content">
+              <h4 class="changelog-title">Initial Release</h4>
+              <ul class="changelog-list">
+                <li>True 180° Reverse Portrait & AnyAuto 4-way rotation via WindowManager overlay</li>
+                <li>Pinned notification with 5 mode controls + Stop button</li>
+                <li>Background reliability: display-bound WindowContext, alpha 0.01f, Z-order re-attachment</li>
+                <li>Boot restore via BOOT_COMPLETED receiver</li>
+                <li>GitHub update checker with semantic version comparison</li>
+                <li>Material 3 design with deep charcoal theme, custom adaptive icons</li>
+                <li>180° compass-dial intro animation on cold launch</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+        <div class="text-center" style="margin-top: var(--space-6);">
+          <a href="https://github.com/itzSNSR/AnyRotate/releases" class="btn btn-ghost" target="_blank" rel="noopener">View Full Changelog</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       Footer
+       ========================================================================== -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="footer-logo" aria-label="AnyRotate — Home">
+            <img src="anyrotate_logo_clean.png" alt="" width="28" height="28" loading="lazy" style="vertical-align: middle;">
+            AnyRotate
+          </a>
+          <p class="footer-tagline">Lightweight Android screen rotation controller. Force true Reverse Portrait (180°) and AnyAuto (4-way) across apps — zero root, zero Accessibility, zero ADB.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="https://github.com/itzSNSR/AnyRotate" target="_blank" rel="noopener">GitHub Repository</a>
+          <a href="https://github.com/itzSNSR/AnyRotate/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/itzSNSR/AnyRotate/issues" target="_blank" rel="noopener">Issues</a>
+          <a href="#permissions">Privacy & Permissions</a>
+          <a href="#how-it-works">Architecture</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p>Built with Kotlin, Jetpack Compose &amp; Material 3 · Designed for zero clutter.</p>
+        <p>© 2025 itzSNSR · Open source under <a href="https://github.com/itzSNSR/AnyRotate/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       JavaScript
+       ========================================================================== -->
+  <script>
+    // Theme toggle (persisted safely)
+    const rootEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    function applyTheme(theme) {
+      rootEl.classList.remove('dark', 'light');
+      rootEl.classList.add(theme);
+      try { localStorage.setItem('anyrotate-theme', theme); } catch (_) {}
+      if (themeIcon) {
+        themeIcon.innerHTML = theme === 'light'
+          ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+          : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+      }
+    }
+    try {
+      const savedTheme = localStorage.getItem('anyrotate-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+    } catch (_) {}
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        applyTheme(rootEl.classList.contains('light') ? 'dark' : 'light');
+      });
+    }
+
+    // Mobile navigation drawer
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileNav = document.getElementById('mobileNav');
+    if (menuToggle && mobileNav) {
+      menuToggle.addEventListener('click', () => {
+        const open = mobileNav.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', String(open));
+      });
+      mobileNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileNav.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Interactive rotation mode sync (Hero phone pills <-> Mode cards)
+    const MODE_META = {
+      'anyauto': { deg: 0, label: 'AnyAuto · 4-way sensor active' },
+      'portrait': { deg: 0, label: 'Portrait · Locked 0° upright' },
+      'rev-portrait': { deg: 180, label: 'Reverse Portrait · Locked 180°' },
+      'landscape': { deg: 90, label: 'Landscape · Locked 90°' },
+      'rev-landscape': { deg: -90, label: 'Reverse Landscape · Locked 270°' }
+    };
+    function selectMode(modeKey) {
+      const meta = MODE_META[modeKey] || MODE_META.anyauto;
+      const logo = document.querySelector('.hero-phone-logo');
+      const status = document.getElementById('heroPhoneStatus');
+      if (logo) logo.style.transform = `rotate(${meta.deg}deg)`;
+      if (status) status.textContent = meta.label;
+      document.querySelectorAll('.hero-phone-mode').forEach(el => {
+        el.classList.toggle('active', el.dataset.mode === modeKey);
+      });
+      document.querySelectorAll('.mode-card').forEach(el => {
+        el.classList.toggle('is-selected', el.dataset.mode === modeKey);
+      });
+    }
+    document.querySelectorAll('[data-mode]').forEach(el => {
+      el.addEventListener('click', () => selectMode(el.dataset.mode));
+    });
+
+    // Safe reveal (never leaves content stuck invisible)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('pre-reveal');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05 });
+      document.querySelectorAll('.animate-in').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.95) {
+          el.classList.add('pre-reveal');
+          observer.observe(el);
+        }
+      });
+    }
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        const target = document.querySelector(targetId);
+        if (target) {
+          e.preventDefault();
+          const headerHeight = document.querySelector('.header')?.offsetHeight || 0;
+          const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+          window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+          target.focus({ preventScroll: true });
+        }
+      });
+    });
+
+    // Dynamic year in footer
+    const yearEl = document.querySelector('.footer-bottom p:last-child');
+    if (yearEl) {
+      yearEl.innerHTML = yearEl.innerHTML.replace('2025', new Date().getFullYear());
+    }
+
+    // Add keyboard navigation for mode cards
+    document.querySelectorAll('.mode-card').forEach(card => {
+      card.setAttribute('tabindex', '0');
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.click();
+        }
+      });
+    });
+
+    // Console easter egg
+    console.log('%c AnyRotate ', 'background: #1db980; color: #111315; font-weight: 700; padding: 4px 8px; border-radius: 4px; font-family: "Space Grotesk", sans-serif;');
+    console.log('%c Lightweight Android screen rotation controller', 'color: #9ca3a8;');
+    console.log('🔗 https://github.com/itzSNSR/AnyRotate');
+
+    // ==========================================================================
+    // Auto-fetch latest release from GitHub and update download links
+    // ==========================================================================
+    (async function fetchLatestRelease() {
+      const REPO_API = 'https://api.github.com/repos/itzSNSR/AnyRotate/releases';
+      const FALLBACK_URL = 'https://github.com/itzSNSR/AnyRotate/releases/download/v1.0/AnyRotate.v1.0.apk';
+      const FALLBACK_VERSION = 'v1.0';
+
+      try {
+        const response = await fetch(REPO_API, {
+          headers: { 'Accept': 'application/vnd.github+json' }
+        });
+        if (!response.ok) throw new Error('GitHub API error');
+
+        const releases = await response.json();
+        if (!releases.length) throw new Error('No releases found');
+
+        // Find latest non-draft release (includes pre-releases for testing)
+        const latest = releases.find(r => !r.draft);
+        if (!latest) throw new Error('No published releases');
+
+        const tag = latest.tag_name || FALLBACK_VERSION;
+        const apkAsset = latest.assets?.find(a => a.name.endsWith('.apk'));
+        const downloadUrl = apkAsset?.browser_download_url || FALLBACK_URL;
+        const releaseUrl = latest.html_url || 'https://github.com/itzSNSR/AnyRotate/releases';
+        const publishedAt = latest.published_at ? new Date(latest.published_at).toLocaleDateString() : '';
+
+        // Update all download links
+        const downloadLinks = document.querySelectorAll('[data-github-download]');
+        downloadLinks.forEach(link => {
+          link.href = downloadUrl;
+          if (link.hasAttribute('download')) {
+            link.setAttribute('download', `AnyRotate-${tag}.apk`);
+          }
+          const text = link.textContent.trim();
+          if (text.includes('v1.0') || text.includes('Latest') || text.includes('Download')) {
+            link.textContent = text.replace(/v\d+\.\d+(\.\d+)?/g, tag).replace(/Latest/, tag);
+          }
+        });
+
+        // Update version badge in hero
+        const badge = document.querySelector('.hero-badge .badge');
+        if (badge) {
+          badge.textContent = ` ${tag} Released`;
+        }
+
+        // Update version tag in download card
+        const versionTag = document.getElementById('version-tag');
+        if (versionTag) versionTag.textContent = tag;
+
+        // Update release date if element exists
+        const dateEl = document.getElementById('release-date');
+        if (dateEl && publishedAt) dateEl.textContent = `Released ${publishedAt}`;
+
+        // Update SHA-256 if element exists (would need to be fetched separately or included in release notes)
+        console.log(`[AnyRotate] Latest release: ${tag}, APK: ${downloadUrl}`);
+
+      } catch (err) {
+        console.warn('[AnyRotate] Could not fetch latest release, using fallback:', err.message);
+        // Fallback links already in HTML
+      }
+    })();
+  </script>
+</body>
+</html>
