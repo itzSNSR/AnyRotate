@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="AnyRotate — Minimalist Android Screen Rotation Controller">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="AnyRotate — Exact Phone Launch Intro Animation">
   <defs>
-    <radialGradient id="emeraldHalo" cx="22%" cy="50%" r="42%">
-      <stop offset="0%" stop-color="#2AD170" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#178E4A" stop-opacity="0.06"/>
+    <radialGradient id="emeraldHalo" cx="240" cy="184" r="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2AD170" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#178E4A" stop-opacity="0.05"/>
       <stop offset="100%" stop-color="#0B0E0C" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -10,157 +10,177 @@
       <stop offset="55%" stop-color="#0F1411"/>
       <stop offset="100%" stop-color="#0B0E0C"/>
     </linearGradient>
-    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2AD170"/>
-      <stop offset="100%" stop-color="#168A47"/>
-    </linearGradient>
     <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#F3F6F4"/>
-      <stop offset="100%" stop-color="#CBEFD9"/>
+      <stop offset="100%" stop-color="#D7F5E3"/>
     </linearGradient>
+    <clipPath id="medallionClip">
+      <circle cx="240" cy="184" r="68"/>
+    </clipPath>
     <pattern id="gridDots" width="32" height="32" patternUnits="userSpaceOnUse">
-      <circle cx="16" cy="16" r="1" fill="#262F29" opacity="0.65"/>
+      <circle cx="16" cy="16" r="1" fill="#262F29" opacity="0.55"/>
     </pattern>
     <style>
-      .spin-slow {
-        transform-origin: 240px 190px;
-        animation: orbit 14s linear infinite;
+      /* Matches IntroSplashOverlay.kt timing (2.8s loop showcasing the exact phone launch intro) */
+      .logo-spin {
+        transform-origin: 240px 184px;
+        animation: phoneLogoSpin 3.2s cubic-bezier(0.20, 0.90, 0.24, 1.03) infinite;
       }
-      .flip-phone {
-        transform-origin: 240px 190px;
-        animation: phoneFlip 6.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      .medallion-scale {
+        transform-origin: 240px 184px;
+        animation: phoneScale 3.2s ease-out infinite;
       }
-      .pulse-ring {
-        transform-origin: 240px 190px;
-        animation: pulseRing 3.6s ease-out infinite;
+      .arc-sweep {
+        transform-origin: 240px 184px;
+        animation: dualArcSpin 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
-      .dot-live {
-        animation: liveBlink 2.2s ease-in-out infinite;
+      .lock-ripple {
+        transform-origin: 240px 184px;
+        animation: lockRipple 3.2s ease-out infinite;
       }
-      .fade-in-text {
-        animation: slideFade 0.9s ease-out both;
+      .border-glow {
+        animation: medallionGlow 3.2s ease-out infinite;
       }
-      .deg-chip-180 {
-        animation: activeChip 6.5s ease-in-out infinite;
+      .tick-0 { animation: tickLight 3.2s linear infinite; }
+      .tick-1 { animation: tickLight 3.2s linear infinite 0.14s; }
+      .tick-2 { animation: tickLight 3.2s linear infinite 0.28s; }
+      .tick-3 { animation: tickLight 3.2s linear infinite 0.42s; }
+      .dot-live { animation: liveBlink 2.2s ease-in-out infinite; }
+      .deg-180 { animation: degHighlight 3.2s ease-out infinite; }
+
+      @keyframes phoneLogoSpin {
+        0%      { transform: rotate(0deg); }
+        28%, 85% { transform: rotate(360deg); }
+        100%    { transform: rotate(360deg); }
       }
-      @keyframes orbit {
-        from { transform: rotate(0deg); }
-        to   { transform: rotate(360deg); }
+      @keyframes phoneScale {
+        0%   { transform: scale(1); }
+        14%  { transform: scale(1.045); }
+        28%  { transform: scale(1); }
+        100% { transform: scale(1); }
       }
-      @keyframes phoneFlip {
-        0%, 16%   { transform: rotate(22deg); }
-        32%, 52%  { transform: rotate(202deg); }
-        68%, 84%  { transform: rotate(112deg); }
-        100%      { transform: rotate(382deg); }
+      @keyframes dualArcSpin {
+        0%   { transform: rotate(-110deg); opacity: 0.15; stroke-dasharray: 4 574; }
+        12%  { opacity: 0.95; }
+        26%  { transform: rotate(0deg); opacity: 0.95; stroke-dasharray: 168 410; }
+        42%  { transform: rotate(0deg); opacity: 0.6; stroke-dasharray: 168 410; }
+        84%  { transform: rotate(0deg); opacity: 0.5; stroke-dasharray: 168 410; }
+        96%, 100% { transform: rotate(0deg); opacity: 0; stroke-dasharray: 168 410; }
       }
-      @keyframes pulseRing {
-        0%   { transform: scale(0.92); opacity: 0.55; }
-        70%  { transform: scale(1.26); opacity: 0; }
-        100% { transform: scale(1.26); opacity: 0; }
+      @keyframes lockRipple {
+        0%, 21% { transform: scale(1); opacity: 0; }
+        24%     { transform: scale(1); opacity: 0.55; }
+        44%     { transform: scale(1.33); opacity: 0; }
+        100%    { transform: scale(1.33); opacity: 0; }
+      }
+      @keyframes medallionGlow {
+        0%, 20% { opacity: 0; }
+        28%     { opacity: 0.9; }
+        44%, 85% { opacity: 0.42; }
+        100%    { opacity: 0; }
+      }
+      @keyframes tickLight {
+        0%, 6%   { stroke: #262F29; stroke-width: 1.5; }
+        14%, 82% { stroke: #2AD170; stroke-width: 2.8; }
+        94%, 100% { stroke: #262F29; stroke-width: 1.5; }
       }
       @keyframes liveBlink {
         0%, 100% { opacity: 1; }
         50%      { opacity: 0.35; }
       }
-      @keyframes activeChip {
-        0%, 16%   { opacity: 0.55; }
-        32%, 52%  { opacity: 1; }
-        68%, 100% { opacity: 0.55; }
-      }
-      @keyframes slideFade {
-        from { opacity: 0; transform: translateY(10px); }
-        to   { opacity: 1; transform: translateY(0); }
+      @keyframes degHighlight {
+        0%, 20%  { opacity: 0.65; }
+        30%, 86% { opacity: 1; }
+        100%     { opacity: 0.65; }
       }
     </style>
   </defs>
 
-  <!-- Outer Rounded Frame -->
-  <rect x="0.5" y="0.5" width="1199" height="379" rx="24" fill="url(#bgGrad)" stroke="#262F29" stroke-width="1"/>
-  <rect x="1" y="1" width="1198" height="378" rx="23" fill="url(#gridDots)" opacity="0.55"/>
-  <rect x="1" y="1" width="1198" height="378" rx="23" fill="url(#emeraldHalo)"/>
+  <!-- Outer Frame -->
+  <rect x="0.5" y="0.5" width="1199" height="399" rx="24" fill="url(#bgGrad)" stroke="#262F29" stroke-width="1"/>
+  <rect x="1" y="1" width="1198" height="398" rx="23" fill="url(#gridDots)" opacity="0.5"/>
+  <rect x="1" y="1" width="1198" height="398" rx="23" fill="url(#emeraldHalo)"/>
 
-  <!-- Compass Dial Emblem Stage -->
-  <circle cx="240" cy="190" r="102" fill="none" stroke="#262F29" stroke-width="1.5"/>
-  <circle class="pulse-ring" cx="240" cy="190" r="102" fill="none" stroke="#2AD170" stroke-width="1.5"/>
+  <!-- === EXACT IntroSplashOverlay.kt COMPASS DIAL STAGE (212px scaled cleanly at cx=240, cy=184) === -->
+  <!-- Base circular guide track -->
+  <circle cx="240" cy="184" r="84" fill="none" stroke="#262F29" stroke-width="1.5" opacity="0.8"/>
 
-  <!-- Cardinal Ticks (0, 90, 180, 270) -->
-  <line x1="240" y1="70" x2="240" y2="82" stroke="#2AD170" stroke-width="3" stroke-linecap="round"/>
-  <line x1="348" y1="190" x2="360" y2="190" stroke="#4D5A52" stroke-width="2.5" stroke-linecap="round"/>
-  <line x1="240" y1="298" x2="240" y2="310" stroke="#2AD170" stroke-width="3" stroke-linecap="round"/>
-  <line x1="120" y1="190" x2="132" y2="190" stroke="#4D5A52" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Single expanding lock-in ripple ring -->
+  <circle class="lock-ripple" cx="240" cy="184" r="84" fill="none" stroke="#2AD170" stroke-width="2.2"/>
 
-  <!-- Orbiting Dual Emerald Sweep Arcs -->
-  <g class="spin-slow">
-    <path d="M 317.8 112.2 A 110 110 0 0 1 346.2 218.5" fill="none" stroke="url(#arcGrad)" stroke-width="4" stroke-linecap="round"/>
-    <path d="M 162.2 267.8 A 110 110 0 0 1 133.8 161.5" fill="none" stroke="url(#arcGrad)" stroke-width="4" stroke-linecap="round"/>
+  <!-- Hairline emerald glow ring right around the pure-black medallion -->
+  <circle class="border-glow" cx="240" cy="184" r="69" fill="none" stroke="#2AD170" stroke-width="1.8"/>
+
+  <!-- Dual opposing emerald rotation arcs (exact IntroSplashOverlay geometry) -->
+  <g class="arc-sweep">
+    <circle cx="240" cy="184" r="92" fill="none" stroke="#2AD170" stroke-width="3" stroke-linecap="round" stroke-dasharray="168 410" stroke-dashoffset="82"/>
+    <circle cx="240" cy="184" r="92" fill="none" stroke="#2AD170" stroke-width="3" stroke-linecap="round" stroke-dasharray="168 410" stroke-dashoffset="-207"/>
   </g>
 
-  <!-- Pure Black Circular Medallion -->
-  <circle cx="240" cy="190" r="78" fill="#000000" stroke="#262F29" stroke-width="1.5"/>
+  <!-- Four cardinal degree ticks (0°, 90°, 180°, 270°) lighting up in sequence -->
+  <line class="tick-0" x1="240" y1="87" x2="240" y2="80" stroke="#262F29" stroke-width="1.5" stroke-linecap="round"/>
+  <line class="tick-1" x1="337" y1="184" x2="344" y2="184" stroke="#262F29" stroke-width="1.5" stroke-linecap="round"/>
+  <line class="tick-2" x1="240" y1="281" x2="240" y2="288" stroke="#262F29" stroke-width="1.5" stroke-linecap="round"/>
+  <line class="tick-3" x1="143" y1="184" x2="136" y2="184" stroke="#262F29" stroke-width="1.5" stroke-linecap="round"/>
 
-  <!-- Tilted Animated Phone Wireframe echoing AnyRotate Logo -->
-  <g class="flip-phone">
-    <!-- Curved arrows inside medallion -->
-    <path d="M 188 190 A 52 52 0 0 1 214 145" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-    <polygon points="212,139 221,144 213,152" fill="#FFFFFF"/>
-    <path d="M 292 190 A 52 52 0 0 1 266 235" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-    <polygon points="268,241 259,236 267,228" fill="#FFFFFF"/>
-
-    <!-- Phone Body (Upside down Android classic style matching logo) -->
-    <rect x="212" y="140" width="56" height="100" rx="10" fill="#000000" stroke="#FFFFFF" stroke-width="4"/>
-    <!-- Status Bar at bottom (inverted phone) -->
-    <line x1="214" y1="224" x2="266" y2="224" stroke="#FFFFFF" stroke-width="1.5"/>
-    <rect x="222" y="229" width="8" height="4" rx="1" fill="#FFFFFF"/>
-    <text x="258" y="233" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.5" text-anchor="end">12:00</text>
-    <!-- Nav bar at top (inverted phone) -->
-    <line x1="214" y1="156" x2="266" y2="156" stroke="#FFFFFF" stroke-width="1.5"/>
-    <rect x="223" y="146" width="5.5" height="5.5" rx="0.8" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
-    <circle cx="240" cy="148.8" r="2.8" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
-    <polygon points="256,146 256,151.6 251,148.8" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
-    <!-- Inverted ANY ROTATE Wordmark inside phone -->
-    <g transform="rotate(180 240 190)">
-      <text x="240" y="187" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.8">ANY</text>
-      <text x="240" y="198" fill="#2AD170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="8.2" font-weight="800" text-anchor="middle" letter-spacing="0.5">ROTATE</text>
+  <!-- Pure-black circular medallion (r=68) containing the EXACT app logo PNG -->
+  <g class="medallion-scale">
+    <circle cx="240" cy="184" r="68" fill="#000000"/>
+    <g clip-path="url(#medallionClip)">
+      <image class="logo-spin" x="180" y="124" width="120" height="120" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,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" xlink:href="data:image/png;base64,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"/>
     </g>
   </g>
 
+  <!-- Degree indicator row matching IntroSplashOverlay.kt right underneath the emblem -->
+  <g transform="translate(240, 326)">
+    <text x="-68" y="0" fill="#9BA59E" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0.6">0°</text>
+    <circle cx="-48" cy="-4" r="2.2" fill="#2AD170" opacity="0.85"/>
+    <text x="-24" y="0" fill="#9BA59E" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0.6">90°</text>
+    <circle cx="0" cy="-4" r="2.2" fill="#2AD170" opacity="0.85"/>
+    <text class="deg-180" x="28" y="0" fill="#2AD170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.6">180°</text>
+    <circle cx="56" cy="-4" r="2.2" fill="#2AD170" opacity="0.85"/>
+    <text x="80" y="0" fill="#9BA59E" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="600" text-anchor="middle" letter-spacing="0.6">270°</text>
+  </g>
+
+  <!-- Vertical subtle divider -->
+  <line x1="408" y1="68" x2="408" y2="332" stroke="#262F29" stroke-width="1"/>
+
   <!-- Right-side Hero Typography -->
-  <g class="fade-in-text">
+  <g>
     <!-- Status Pill -->
-    <rect x="424" y="76" width="186" height="30" rx="15" fill="#122C1D" stroke="#2AD170" stroke-opacity="0.5" stroke-width="1"/>
-    <circle class="dot-live" cx="442" cy="91" r="4.5" fill="#2AD170"/>
-    <text x="456" y="95.5" fill="#2AD170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.1">ACTIVE · 4-WAY + 180°</text>
+    <rect x="452" y="84" width="198" height="30" rx="15" fill="#122C1D" stroke="#2AD170" stroke-opacity="0.5" stroke-width="1"/>
+    <circle class="dot-live" cx="470" cy="99" r="4.5" fill="#2AD170"/>
+    <text x="484" y="103.5" fill="#2AD170" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.1">ACTIVE · 4-WAY + 180°</text>
 
     <!-- Title -->
-    <text x="424" y="172" fill="url(#titleGrad)" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="68" font-weight="800" letter-spacing="-2">AnyRotate</text>
+    <text x="452" y="182" fill="url(#titleGrad)" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="70" font-weight="800" letter-spacing="-2">AnyRotate</text>
 
     <!-- Subtitle -->
-    <text x="424" y="214" fill="#9BA59E" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="400">
+    <text x="452" y="224" fill="#9BA59E" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="400">
       Lightweight Android screen rotation controller built for
     </text>
-    <text x="424" y="242" fill="#9BA59E" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="400">
+    <text x="452" y="254" fill="#9BA59E" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="400">
       true <tspan fill="#F3F6F4" font-weight="600">Reverse Portrait (180°)</tspan> &amp; <tspan fill="#2AD170" font-weight="600">AnyAuto</tspan> 4-way overlay.
     </text>
 
     <!-- Degree Pill Strip -->
-    <g transform="translate(424, 274)">
-      <rect x="0" y="0" width="90" height="34" rx="10" fill="#131815" stroke="#262F29"/>
-      <text x="45" y="21.5" fill="#9BA59E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" text-anchor="middle">AnyAuto</text>
+    <g transform="translate(452, 286)">
+      <rect x="0" y="0" width="92" height="34" rx="10" fill="#131815" stroke="#262F29"/>
+      <text x="46" y="21.5" fill="#9BA59E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" text-anchor="middle">AnyAuto</text>
 
-      <rect x="102" y="0" width="54" height="34" rx="10" fill="#131815" stroke="#262F29"/>
-      <text x="129" y="21.5" fill="#9BA59E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" text-anchor="middle">0°</text>
+      <rect x="104" y="0" width="54" height="34" rx="10" fill="#131815" stroke="#262F29"/>
+      <text x="131" y="21.5" fill="#9BA59E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" text-anchor="middle">0°</text>
 
-      <rect x="168" y="0" width="60" height="34" rx="10" fill="#131815" stroke="#262F29"/>
-      <text x="198" y="21.5" fill="#9BA59E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" text-anchor="middle">90°</text>
+      <rect x="170" y="0" width="60" height="34" rx="10" fill="#131815" stroke="#262F29"/>
+      <text x="200" y="21.5" fill="#9BA59E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" text-anchor="middle">90°</text>
 
-      <rect class="deg-chip-180" x="240" y="0" width="68" height="34" rx="10" fill="#122C1D" stroke="#2AD170"/>
-      <text x="274" y="21.5" fill="#2AD170" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" text-anchor="middle">180°</text>
+      <rect x="242" y="0" width="68" height="34" rx="10" fill="#122C1D" stroke="#2AD170"/>
+      <text x="276" y="21.5" fill="#2AD170" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="700" text-anchor="middle">180°</text>
 
-      <rect x="320" y="0" width="68" height="34" rx="10" fill="#131815" stroke="#262F29"/>
-      <text x="354" y="21.5" fill="#9BA59E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" text-anchor="middle">270°</text>
+      <rect x="322" y="0" width="68" height="34" rx="10" fill="#131815" stroke="#262F29"/>
+      <text x="356" y="21.5" fill="#9BA59E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" text-anchor="middle">270°</text>
 
-      <!-- Divider + Zero-Root Tag -->
-      <text x="412" y="21.5" fill="#6F7A73" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="500">No Root  ·  No Accessibility  ·  No ADB</text>
+      <text x="414" y="21.5" fill="#6F7A73" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="500">No Root  ·  No Accessibility  ·  No ADB</text>
     </g>
   </g>
 </svg>

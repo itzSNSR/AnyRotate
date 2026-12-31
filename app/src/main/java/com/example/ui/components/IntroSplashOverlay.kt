@@ -78,11 +78,12 @@ fun IntroSplashOverlay(
     val scope = rememberCoroutineScope()
     var isExiting by remember { mutableStateOf(false) }
 
-    val logoScale = remember { Animatable(0.68f) }
-    val logoAlpha = remember { Animatable(0f) }
-    val logoRotation = remember { Animatable(-180f) }
+    // Start immediately visible matching the native splash window (zero blank frame or angle jump).
+    val logoScale = remember { Animatable(1f) }
+    val logoAlpha = remember { Animatable(1f) }
+    val logoRotation = remember { Animatable(0f) }
 
-    val dialAlpha = remember { Animatable(0f) }
+    val dialAlpha = remember { Animatable(1f) }
     val arcSweep = remember { Animatable(0f) }
     val lockPulse = remember { Animatable(0f) }
     val borderGlow = remember { Animatable(0f) }
@@ -98,35 +99,27 @@ fun IntroSplashOverlay(
             launch {
                 exitAlpha.animateTo(
                     targetValue = 0f,
-                    animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+                    animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
                 )
             }
             launch {
                 exitScale.animateTo(
                     targetValue = 1.045f,
-                    animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+                    animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
                 )
             }
-            delay(280L)
+            delay(260L)
             onFinished()
         }
     }
 
     LaunchedEffect(Unit) {
-        // Stage 1: Dial guide ring fades in while logo pops softly onto stage.
+        // Stage 1: Subtle scale lift as dual emerald arcs sweep around the visible medallion.
         launch {
-            dialAlpha.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+            logoScale.animateTo(
+                targetValue = 1.04f,
+                animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
             )
-        }
-        launch {
-            logoAlpha.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-            )
-        }
-        launch {
             logoScale.animateTo(
                 targetValue = 1f,
                 animationSpec = spring(
@@ -136,58 +129,56 @@ fun IntroSplashOverlay(
             )
         }
 
-        // Stage 2: Signature 180° rotation + opposing curved arc sweep.
+        // Stage 2: Smooth full-turn spin through 180° starting upright from frame 0.
         launch {
-            delay(60L)
             logoRotation.animateTo(
-                targetValue = 0f,
+                targetValue = 360f,
                 animationSpec = tween(
-                    durationMillis = 760,
-                    easing = CubicBezierEasing(0.18f, 0.92f, 0.24f, 1.04f),
+                    durationMillis = 820,
+                    easing = CubicBezierEasing(0.20f, 0.90f, 0.24f, 1.03f),
                 ),
             )
         }
         launch {
-            delay(60L)
             arcSweep.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(
-                    durationMillis = 720,
+                    durationMillis = 780,
                     easing = FastOutSlowInEasing,
                 ),
             )
         }
 
-        // Stage 3: Lock-in accent pulse & brand text reveal.
+        // Stage 3: Brand wordmark & degree indicators reveal as logo approaches lock.
         launch {
-            delay(500L)
+            delay(360L)
             textProgress.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
+                animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
             )
         }
         launch {
-            delay(700L)
+            delay(680L)
             borderGlow.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+                animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
             )
             delay(180L)
             borderGlow.animateTo(
-                targetValue = 0.35f,
-                animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
+                targetValue = 0.4f,
+                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
             )
         }
         launch {
-            delay(700L)
+            delay(680L)
             lockPulse.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
+                animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
             )
         }
 
         // Stage 4: Hold briefly so the crisp mark registers, then dissolve into dashboard.
-        delay(1240L)
+        delay(1220L)
         triggerExit()
     }
 

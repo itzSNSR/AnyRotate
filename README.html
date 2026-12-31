@@ -328,23 +328,49 @@
 
     .arc-orbit {
       transform-origin: 124px 124px;
-      animation: orbitSpin 12s linear infinite;
+      animation: dualArcSpin 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
-    @keyframes orbitSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+    @keyframes dualArcSpin {
+      0%   { transform: rotate(-110deg); opacity: 0.2; }
+      26%  { transform: rotate(0deg); opacity: 0.95; }
+      42%  { transform: rotate(0deg); opacity: 0.6; }
+      84%  { transform: rotate(0deg); opacity: 0.5; }
+      96%, 100% { transform: rotate(0deg); opacity: 0; }
     }
 
     .lock-ripple {
       transform-origin: 124px 124px;
-      animation: rippleOut 3.4s ease-out infinite;
+      animation: rippleOut 3.2s ease-out infinite;
     }
 
     @keyframes rippleOut {
-      0% { transform: scale(0.86); opacity: 0.65; }
-      72% { transform: scale(1.2); opacity: 0; }
-      100% { transform: scale(1.2); opacity: 0; }
+      0%, 21% { transform: scale(1); opacity: 0; }
+      24%     { transform: scale(1); opacity: 0.55; }
+      44%     { transform: scale(1.33); opacity: 0; }
+      100%    { transform: scale(1.33); opacity: 0; }
+    }
+
+    .glow-ring {
+      animation: medallionGlow 3.2s ease-out infinite;
+    }
+
+    @keyframes medallionGlow {
+      0%, 20% { opacity: 0; }
+      28%     { opacity: 0.9; }
+      44%, 85% { opacity: 0.42; }
+      100%    { opacity: 0; }
+    }
+
+    .tick-0 { animation: tickLight 3.2s linear infinite; }
+    .tick-1 { animation: tickLight 3.2s linear infinite 0.14s; }
+    .tick-2 { animation: tickLight 3.2s linear infinite 0.28s; }
+    .tick-3 { animation: tickLight 3.2s linear infinite 0.42s; }
+
+    @keyframes tickLight {
+      0%, 6%   { stroke: var(--divider); stroke-width: 1.5; }
+      14%, 82% { stroke: var(--green); stroke-width: 2.8; }
+      94%, 100% { stroke: var(--divider); stroke-width: 1.5; }
     }
 
     .medallion {
@@ -357,7 +383,7 @@
       border: 1.5px solid var(--divider);
       display: grid;
       place-items: center;
-      padding: 12px;
+      padding: 10px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
       transition: border-color 0.3s ease;
     }
@@ -370,8 +396,8 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      animation: introFlip 5.5s cubic-bezier(0.2, 0.9, 0.25, 1.05) infinite;
-      transition: transform 0.65s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+      animation: introFlip 3.2s cubic-bezier(0.20, 0.90, 0.24, 1.03) infinite;
+      transition: transform 0.65s cubic-bezier(0.20, 0.90, 0.24, 1.03);
     }
 
     .logo-spin.paused {
@@ -379,10 +405,10 @@
     }
 
     @keyframes introFlip {
-      0%, 14%   { transform: rotate(0deg) scale(1); }
-      32%, 52%  { transform: rotate(180deg) scale(1.04); }
-      68%, 82%  { transform: rotate(270deg) scale(1); }
-      100%      { transform: rotate(360deg) scale(1); }
+      0%       { transform: rotate(0deg) scale(1); }
+      14%      { transform: rotate(180deg) scale(1.045); }
+      28%, 85% { transform: rotate(360deg) scale(1); }
+      100%     { transform: rotate(360deg) scale(1); }
     }
 
     .stage-caption {
@@ -1033,21 +1059,22 @@
         </div>
       </div>
 
-      <!-- Interactive animated logo emblem echoing IntroSplashOverlay -->
-      <div class="emblem-stage" id="emblemStage" title="Click to trigger 180° flip">
-        <div class="dial-wrap">
+      <!-- Interactive animated logo emblem matching IntroSplashOverlay.kt exactly -->
+      <div class="emblem-stage" id="emblemStage" title="Click to replay phone launch intro">
+        <div class="dial-wrap" id="dialWrap">
           <svg class="dial-svg" viewBox="0 0 248 248" aria-hidden="true">
             <circle cx="124" cy="124" r="98" fill="none" stroke="var(--divider)" stroke-width="1.5" />
-            <circle class="lock-ripple" cx="124" cy="124" r="98" fill="none" stroke="var(--green)" stroke-width="1.5" />
-            <!-- Cardinal Ticks -->
-            <line x1="124" y1="8" x2="124" y2="20" stroke="var(--green)" stroke-width="3" stroke-linecap="round" />
-            <line x1="228" y1="124" x2="240" y2="124" stroke="var(--divider)" stroke-width="2.5" stroke-linecap="round" />
-            <line x1="124" y1="228" x2="124" y2="240" stroke="var(--green)" stroke-width="3" stroke-linecap="round" />
-            <line x1="8" y1="124" x2="20" y2="124" stroke="var(--divider)" stroke-width="2.5" stroke-linecap="round" />
-            <!-- Dual Sweep Arcs -->
+            <circle class="lock-ripple" cx="124" cy="124" r="98" fill="none" stroke="var(--green)" stroke-width="2" />
+            <circle class="glow-ring" cx="124" cy="124" r="76" fill="none" stroke="var(--green)" stroke-width="1.8" />
+            <!-- Sequential Cardinal Ticks (0°, 90°, 180°, 270°) -->
+            <line class="tick-0" x1="124" y1="8" x2="124" y2="18" stroke="var(--divider)" stroke-width="1.5" stroke-linecap="round" />
+            <line class="tick-1" x1="230" y1="124" x2="240" y2="124" stroke="var(--divider)" stroke-width="1.5" stroke-linecap="round" />
+            <line class="tick-2" x1="124" y1="230" x2="124" y2="240" stroke="var(--divider)" stroke-width="1.5" stroke-linecap="round" />
+            <line class="tick-3" x1="8" y1="124" x2="18" y2="124" stroke="var(--divider)" stroke-width="1.5" stroke-linecap="round" />
+            <!-- Dual Opposing Emerald Sweep Arcs -->
             <g class="arc-orbit">
-              <path d="M 197 51 A 104 104 0 0 1 224 152" fill="none" stroke="var(--green)" stroke-width="3.5" stroke-linecap="round" />
-              <path d="M 51 197 A 104 104 0 0 1 24 96" fill="none" stroke="var(--green)" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="124" cy="124" r="106" fill="none" stroke="var(--green)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="192 474" stroke-dashoffset="94" />
+              <circle cx="124" cy="124" r="106" fill="none" stroke="var(--green)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="192 474" stroke-dashoffset="-239" />
             </g>
           </svg>
           <div class="medallion">
@@ -1341,17 +1368,16 @@
       html.setAttribute("data-theme", next);
     });
 
-    // Click hero emblem to trigger an immediate snappy 180° flip
-    const heroLogo = document.getElementById("heroLogo");
+    // Click hero emblem to replay the exact phone launch intro sequence from frame 0
+    const dialWrap = document.getElementById("dialWrap");
     const emblemStage = document.getElementById("emblemStage");
-    let extraDeg = 0;
     emblemStage.addEventListener("click", () => {
-      heroLogo.classList.add("paused");
-      extraDeg += 180;
-      heroLogo.style.transform = `rotate(${extraDeg}deg) scale(1.06)`;
-      setTimeout(() => {
-        heroLogo.style.transform = `rotate(${extraDeg}deg) scale(1)`;
-      }, 220);
+      const animated = dialWrap.querySelectorAll(".arc-orbit, .lock-ripple, .glow-ring, .tick-0, .tick-1, .tick-2, .tick-3, .logo-spin");
+      animated.forEach((el) => {
+        el.style.animation = "none";
+        void el.offsetWidth;
+        el.style.animation = "";
+      });
     });
 
     // Interactive 5-mode phone + notification simulator

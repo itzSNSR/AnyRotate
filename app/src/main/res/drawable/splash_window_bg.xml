@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Full-bleed dark charcoal background matching DarkBackground (#0B0E0C) -->
+    <item android:drawable="@color/splash_background" />
+
+    <!-- Subtle circular compass guide ring matching IntroSplashOverlay frame 0 -->
+    <item
+        android:width="168dp"
+        android:height="168dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#262F29" />
+        </shape>
+    </item>
+
+    <!-- Pure-black circular medallion (136dp) matching IntroSplashOverlay -->
+    <item
+        android:width="136dp"
+        android:height="136dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="#000000" />
+            <stroke
+                android:width="1dp"
+                android:color="#262F29" />
+        </shape>
+    </item>
+
+    <!-- Exact AnyRotate logo centered inside the medallion (8dp inset = 120dp) -->
+    <item
+        android:width="120dp"
+        android:height="120dp"
+        android:drawable="@drawable/anyrotate_logo_clean"
+        android:gravity="center" />
+</layer-list>
