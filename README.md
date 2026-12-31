@@ -1,8 +1,6 @@
 <div align="center">
 
-<a href="./README.html">
-  <img src="./docs/hero.svg" alt="AnyRotate — Lightweight Android Screen Rotation Controller" width="100%" />
-</a>
+<img src="./docs/hero.svg" alt="AnyRotate — Lightweight Android Screen Rotation Controller" width="100%" />
 
 <br />
 
@@ -19,8 +17,6 @@
 <h3>Force true <strong>Reverse Portrait (180°)</strong> and <strong>AnyAuto (4-way)</strong> across supported Android apps — with zero root, zero Accessibility Service, and zero ADB.</h3>
 
 <p>
-  <a href="./README.html"><strong>✨ Open Interactive HTML README</strong></a>
-  &nbsp;·&nbsp;
   <a href="#-orientation-modes"><strong>Orientation Modes</strong></a>
   &nbsp;·&nbsp;
   <a href="#-architecture"><strong>Architecture</strong></a>
@@ -87,7 +83,7 @@
 | **Landscape** | `90°` | `SCREEN_ORIENTATION_LANDSCAPE` | Locks supported apps sideways to standard landscape. |
 | **Reverse Landscape** | `270°` | `SCREEN_ORIENTATION_REVERSE_LANDSCAPE` | Locks supported apps to inverted horizontal landscape. |
 
-> **Tip:** Open [`README.html`](./README.html) in a browser to try the **interactive phone + notification bar simulator** for all 5 modes!
+
 
 ---
 
@@ -200,14 +196,8 @@ Local JVM unit tests live in `app/src/test/java/com/example/AnyRotateUnitTest.kt
 <table>
   <tr>
     <td align="center">
-      <a href="./README.html">
-        <img src="./app/src/main/res/drawable/anyrotate_logo_clean.png" width="54" alt="AnyRotate Logo" />
-        <br />
-        <strong>Interactive HTML README</strong>
-      </a>
-    </td>
-    <td align="center">
       <a href="https://github.com/itzSNSR/AnyRotate">
+        <img src="./app/src/main/res/drawable/anyrotate_logo_clean.png" width="54" alt="AnyRotate Logo" />
         <br />
         <strong>GitHub · itzSNSR/AnyRotate</strong>
         <br />
